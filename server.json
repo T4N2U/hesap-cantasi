@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "com.hesapcantasi/hesap-cantasi",
+  "title": "Hesap Çantası",
+  "description": "Turkish salary, severance, tax, rent, loan and pension calculators using official rates.",
+  "version": "1.0.0",
+  "websiteUrl": "https://hesapcantasi.com/yapay-zeka/",
+  "repository": { "url": "https://github.com/T4N2U/hesap-cantasi", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://hesapcantasi.com/mcp" }]
+}

@@ -102,3 +102,43 @@ for (const uri of ['hesapcantasi://bilgi/yok', 'hesapcantasi://bilgi/../x', 'fil
   const r2 = await mcp({ request: req({ jsonrpc: '2.0', id: 6, method: 'tools/list' }), env: { HC_USAGE: { writeDataPoint: () => { throw new Error('x'); } } } }); assert.equal(r2.status, 200);
 }
 console.log('API and MCP tests passed (' + TOOLS.length + ' tools)');
+
+// Security regressions (29 Nov 2026 review): prototype names, unknown params, body caps, protocol echo, bad shapes.
+{
+  const post = (url, body, extra = {}) => new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', ...extra }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const rpc = async (msg) => { const r = await mcp({ request: post('https://hesapcantasi.com/mcp', msg), env: {} }); return { status: r.status, j: r.status === 202 ? null : await r.json() }; };
+  for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    assert.ok(runTool(name, {}).error, 'prototype name must be unknown: ' + name);
+    const { j } = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } });
+    assert.ok(j.result.isError, 'mcp prototype name: ' + name);
+    const rr = await rest({ request: new Request('https://hesapcantasi.com/api/v1/' + name), params: { path: [name] } });
+    assert.equal(rr.status, 404, 'rest prototype name: ' + name);
+  }
+  let x = await rpc({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'hesapcantasi://bilgi/constructor' } });
+  assert.equal(x.j.error.code, -32002);
+  x = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'fazla_mesai', arguments: { brut: 50000, saat: 10, foo: 1 } } });
+  assert.ok(x.j.result.isError, 'unknown argument must be rejected over MCP');
+  x = await rpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'fazla_mesai', arguments: { brut: 50000, saat: 10, constructor: 'x' } } });
+  assert.ok(x.j.result.isError, 'prototype-named argument must be rejected');
+  x = await rpc({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'fazla_mesai', arguments: 'yazi' } });
+  assert.equal(x.j.error.code, -32602);
+  x = await rpc({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: 'yazi' });
+  assert.equal(x.j.error.code, -32602);
+  x = await rpc(null); assert.equal(x.j.error.code, -32600);
+  x = await rpc({ jsonrpc: '2.0', id: 7, method: 'initialize', params: { protocolVersion: '<script>' } });
+  assert.equal(x.j.result.protocolVersion, '2025-06-18', 'unknown protocol version must not be echoed');
+  x = await rpc({ jsonrpc: '2.0', id: 8, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
+  assert.equal(x.j.result.protocolVersion, '2025-03-26');
+  // Body cap holds even without Content-Length (streamed/chunked body).
+  const big = new ReadableStream({ start(c) { const chunk = new TextEncoder().encode(' '.repeat(16384)); for (let i = 0; i < 6; i++) c.enqueue(chunk); c.close(); } });
+  const r = await mcp({ request: new Request('https://hesapcantasi.com/mcp', { method: 'POST', body: big, duplex: 'half' }), env: {} });
+  assert.equal(r.status, 413);
+  // REST: tracking params are ignored, other unknown params rejected, POST body must be an object.
+  let rr = await rest({ request: new Request('https://hesapcantasi.com/api/v1/kdv?tutar=1000&oran=20&utm_source=x'), params: { path: ['kdv'] } });
+  assert.equal(rr.status, 200);
+  rr = await rest({ request: new Request('https://hesapcantasi.com/api/v1/kdv?tutar=1000&oran=20&foo=1'), params: { path: ['kdv'] } });
+  assert.equal(rr.status, 400);
+  rr = await rest({ request: post('https://hesapcantasi.com/api/v1/kdv', '[1,2]'), params: { path: ['kdv'] } });
+  assert.equal(rr.status, 400);
+  console.log('Security regression tests passed');
+}

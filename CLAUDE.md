@@ -22,6 +22,8 @@ Checklist for each change:
 - **Secrets:** none in the repo, ever. The API and MCP server are read-only and need no keys.
 - **Usage analytics (owner-approved 27 Nov 2026):** the API/MCP store **anonymous usage counts only** (`lib/usage.js` → Workers Analytics Engine binding `HC_USAGE`): channel, tool/fact name from our fixed lists, a sanitised client label, a coarse user-agent family, 2-letter country, ok/error. Never IPs, raw user agents, request arguments or free text; tests in `test/api.test.mjs` enforce this. Reading the data uses a short-lived, read-only API token from the owner, never stored in the repo or a scheduled task.
 - **Dependencies:** keep vendored libraries patched. Known open item: `static/assets/vendor/xlsx.mini.min.js` is SheetJS 0.18.5 (CVE-2023-30533, CVE-2024-22363 affect *parsing* files; we only *write* exports, so exposure is low) — upgrade to 0.20.3 from cdn.sheetjs.com when reachable.
+- **Lookups:** registries keyed by name (`TOOL_MAP`, `FACT_MAP`, `t.input`) are null-prototype or checked with hasOwnProperty, so `constructor`/`__proto__` never resolve to Object built-ins (fixed 29 Nov 2026).
+- **Bodies:** request bodies are read with `readCapped` (counts bytes while streaming), never trusted to Content-Length alone.
 - **Tests:** add a test for each validation rule you add (`test/api.test.mjs`).
 
 ## Build
@@ -30,4 +32,5 @@ Checklist for each change:
 ## Machine interface
 - `lib/tools.js` is the single registry of calculators for machines. `functions/api/v1/[[path]].js` (REST), `functions/mcp.js` (MCP, Streamable HTTP) and `dist/openapi.json` / `dist/llms.txt` / `/yapay-zeka/` are all generated from it.
 - When you add a calculator to the site, add it to `lib/tools.js` and to `SAMPLES` in `test/api.test.mjs`.
+- `server.json` is the official MCP Registry listing (`com.hesapcantasi/hesap-cantasi`, domain-verified by DNS). When tools change, bump its `version` and republish with the official `mcp-publisher`; the DNS TXT record and signing key are temporary and removed after each publish.
 - `lib/facts.js` holds **verified facts** for AI assistants (MCP resources `hesapcantasi://bilgi/{id}`, tool/REST `dogrulanmis_bilgiler`, llms.txt, /yapay-zeka/). Only facts from the law text or ≥2 independent sources, each with source URLs and a `kontrol` date; open questions never go in. Read numbers from PARAMS so facts and calculators can't disagree; when PARAMS change, re-check the affected facts.
