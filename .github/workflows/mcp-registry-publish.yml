@@ -1,0 +1,87 @@
+# Publish server.json to the official MCP Registry as com.hesapcantasi/* (HTTP domain verification).
+# Manual trigger only. Nothing secret is stored anywhere:
+#   1. a fresh Ed25519 key is generated inside the runner (never leaves it, shredded at the end)
+#   2. its PUBLIC half is committed to static/.well-known/mcp-registry-auth and deployed by Cloudflare Pages
+#   3. once the live site serves it, mcp-publisher logs in with the key and publishes server.json
+#   4. always (success or failure): the auth file is removed again, key and registry token are destroyed
+# Tooling: only the official mcp-publisher release, pinned and checksum-verified. No third-party actions.
+name: Publish to MCP Registry
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: mcp-registry-publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOMAIN: hesapcantasi.com
+      PUBLISHER_VERSION: v1.8.21
+      AUTH_FILE: static/.well-known/mcp-registry-auth
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout (no third-party action)
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" repo
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Install official mcp-publisher (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
+          gh release download "$PUBLISHER_VERSION" --repo modelcontextprotocol/registry \
+            --pattern 'mcp-publisher_linux_amd64.tar.gz' --pattern '*checksums.txt'
+          grep -q ' mcp-publisher_linux_amd64.tar.gz$' ./*checksums.txt
+          grep ' mcp-publisher_linux_amd64.tar.gz$' ./*checksums.txt | sha256sum -c -
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          ./mcp-publisher --help >/dev/null
+
+      - name: Create temporary key and deploy its public half
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/key"
+          openssl genpkey -algorithm Ed25519 -out "$RUNNER_TEMP/key/key.pem"
+          openssl pkey -in "$RUNNER_TEMP/key/key.pem" -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n' > "$RUNNER_TEMP/key/hex"
+          PUB=$(openssl pkey -in "$RUNNER_TEMP/key/key.pem" -pubout -outform DER | tail -c 32 | base64)
+          echo "EXPECTED=v=MCPv1; k=ed25519; p=$PUB" >> "$GITHUB_ENV"
+          cd repo
+          mkdir -p "$(dirname "$AUTH_FILE")"
+          printf 'v=MCPv1; k=ed25519; p=%s\n' "$PUB" > "$AUTH_FILE"
+          git add "$AUTH_FILE"
+          git commit -m "Temporary MCP Registry domain proof (removed automatically after publishing)"
+          git push origin HEAD:main
+
+      - name: Wait for Cloudflare Pages to serve it
+        run: |
+          for i in $(seq 1 60); do
+            BODY=$(curl -fsS "https://$DOMAIN/.well-known/mcp-registry-auth?nocache=$i" 2>/dev/null | tr -d '\r\n' || true)
+            if [ "$BODY" = "$EXPECTED" ]; then echo "Live after $((i*15))s"; exit 0; fi
+            sleep 15
+          done
+          echo "Auth file never went live"; exit 1
+
+      - name: Log in and publish
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/pub/mcp-publisher"
+          cd repo
+          "$P" login http --domain="$DOMAIN" --private-key-file "$RUNNER_TEMP/key/hex"
+          "$P" publish
+          sleep 5
+          curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=com.hesapcantasi" | python3 -m json.tool | head -40
+
+      - name: Clean up (always)
+        if: always()
+        run: |
+          shred -u "$RUNNER_TEMP/key/hex" "$RUNNER_TEMP/key/key.pem" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/key" ~/.mcp_publisher_token ~/.config/mcp-publisher 2>/dev/null || true
+          cd repo
+          if git ls-files --error-unmatch "$AUTH_FILE" >/dev/null 2>&1; then
+            git pull --ff-only origin main || true
+            git rm -q "$AUTH_FILE"
+            git commit -m "Remove temporary MCP Registry domain proof"
+            git push origin HEAD:main
+          fi
