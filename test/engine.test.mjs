@@ -50,6 +50,7 @@ near(E.ihbar({ baslangic: '2020-01-01', bitis: '2026-04-01', brut: 30000 }).brut
 
 // Kira
 near(E.kiraArtis(20000, 31.23).yeni, 26246);
+near(E.kiraArtis(20000, 31.13).yeni, 26226);
 
 // Kredi: zero-tax konut annuity check and taxes add 30% to rate for ihtiyaç
 const kr = E.kredi({ tutar: 100000, vade: 12, aylikFaiz: 3, tur: 'konut' });

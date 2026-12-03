@@ -3,7 +3,7 @@
 
 export const PARAMS = {
   year: 2026,
-  updated: '2026-11-05',
+  updated: '2026-12-03',
   asgariBrut: 33030.00,
   asgariNet: 28075.50,
   sgkIsci: 0.14,
@@ -71,9 +71,9 @@ export const PARAMS = {
     ['2027-07-15', 'Demokrasi ve Millî Birlik Günü', 1], ['2027-08-30', 'Zafer Bayramı', 1], ['2027-10-28', 'Cumhuriyet Bayramı arifesi', 0.5], ['2027-10-29', 'Cumhuriyet Bayramı', 1],
   ],
   kiraOranlari: [ // 12 aylık ortalama TÜFE — uygulandığı ay
+    { ay: 'Aralık 2026', oran: 31.13 }, // TÜİK 3 Ara 2026 (Kasım TÜFE bülteni); Yeni Şafak + Kamudanhaber teyit
     { ay: 'Kasım 2026', oran: 31.23 },
     { ay: 'Ekim 2026', oran: 31.49 },
-    { ay: 'Eylül 2026', oran: 31.79 },
   ],
 };
 
