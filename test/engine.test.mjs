@@ -117,7 +117,7 @@ assert.equal(E.emlakVergisi({ deger: 5000000, muaf: true }).yillik, 0);
 
 {
   const k = E.kumulatifTufe(E.PARAMS.memurEmekli.aylar);
-  assert.equal(Math.round(k * 10000) / 100, 8.28);
+  assert.equal(Math.round(k * 10000) / 100, 9.49); // 5 ay (Tem–Kas 2026), Kasım 1,11 eklendi 3 Ara
   const e = E.memurEmekliZam({ maas: 20000, tur: 'emekli', enf: 8.28 });
   assert.equal(e.yeni, 21656);
   const m = E.memurEmekliZam({ maas: 60000, tur: 'memur', enf: 8.28, tsOnceki: 7, tsYeni: 5 });
