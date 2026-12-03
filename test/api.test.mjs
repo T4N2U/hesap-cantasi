@@ -85,10 +85,10 @@ for (const uri of ['hesapcantasi://bilgi/yok', 'hesapcantasi://bilgi/../x', 'fil
   await mcp({ request: req({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'Claude-AI' } } }), env });
   await mcp({ request: req({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'maas_brutten_nete', arguments: { brut: 123456.78 } } }), env });
   await mcp({ request: req({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'evil<script>', arguments: {} } }, 'Mozilla/5.0 secret-token-xyz'), env });
-  await mcp({ request: req({ jsonrpc: '2.0', id: 4, method: 'initialize', params: { clientInfo: { name: 'Tansu Çolakoğlu <me@x.com>' } } }), env });
+  await mcp({ request: req({ jsonrpc: '2.0', id: 4, method: 'initialize', params: { clientInfo: { name: 'Ayşe Yılmaz <ayse@example.com>' } } }), env });
   await rest({ request: new Request('https://hesapcantasi.com/api/v1/kdv?tutar=98765&oran=20', { headers: { 'User-Agent': 'python-requests/2.31' } }), params: { path: ['kdv'] }, env });
   const all = JSON.stringify(points);
-  for (const bad of ['123456', '98765', '203.0.113.7', 'secret-token', '<script>', 'Tansu', 'me@x.com', 'Mozilla/5.0']) assert.ok(!all.includes(bad), 'leaked: ' + bad);
+  for (const bad of ['123456', '98765', '203.0.113.7', 'secret-token', '<script>', 'Ayşe', 'ayse@example.com', 'Mozilla/5.0']) assert.ok(!all.includes(bad), 'leaked: ' + bad);
   assert.equal(points.length, 5);
   assert.deepEqual(points[0].blobs.slice(0, 4), ['mcp', 'initialize', 'claude-ai', 'claude-user']);
   assert.deepEqual(points[1].blobs.slice(0, 2), ['mcp', 'maas_brutten_nete']);
