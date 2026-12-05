@@ -27,7 +27,13 @@ function adSlot(name) {
   return `<div class="ad"><ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${SITE.adsenseClient}" data-ad-format="auto" data-full-width-responsive="true" data-slot-name="${name}"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
 }
 
+// SEO rule (owner, 5 Dec 2026): Google cuts titles after ~60 and descriptions after ~155 characters, so the build
+// refuses any page over those limits instead of publishing a cut-off result. Shorten the text; never raise the limits.
+const SEO_MAX = { title: 60, description: 155 };
+const seoErrors = [];
 function layout({ path, title, description, body, schema = [], crumbs = [] }) {
+  if ([...title].length > SEO_MAX.title) seoErrors.push(`${path}: title ${[...title].length} > ${SEO_MAX.title}: ${title}`);
+  if ([...(description || '')].length > SEO_MAX.description) seoErrors.push(`${path}: description ${[...description].length} > ${SEO_MAX.description}`);
   const url = SITE.url + path;
   const bc = crumbs.length ? {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -257,7 +263,7 @@ ${adSlot('prog-top')}
 ${faqHtml(faq)}
 <h2>Diğer kredi tutarları</h2><ul class="links">${krediAmounts.filter((x) => x !== v).map((x) => `<li><a href="${krediPath(x)}">${kStr(x)} TL kredi</a></li>`).join('')}</ul>
 </div>${sidebar('', '')}</div>`;
-  layout({ path: krediPath(v), title: `${kStr(v)} TL Kredi Taksit Hesaplama – 6, 12, 24, 36 Ay Tablosu`, description: `${kStr(v)} TL ihtiyaç kredisinin 6–36 ay taksitleri, farklı faiz oranlarıyla. KKDF ve BSMV dahil; 24 ay %3,50 ile ${tl(ex.taksit)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kredi hesaplama', path: '/kredi-hesaplama/' }, { name: `${kStr(v)} TL kredi`, path: krediPath(v) }] });
+  layout({ path: krediPath(v), title: `${kStr(v)} TL Kredi Taksit Hesaplama: 6–36 Ay Tablosu`, description: `${kStr(v)} TL ihtiyaç kredisinin 6–36 ay taksitleri, farklı faiz oranlarıyla. KKDF ve BSMV dahil; 24 ay %3,50 ile ${tl(ex.taksit)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kredi hesaplama', path: '/kredi-hesaplama/' }, { name: `${kStr(v)} TL kredi`, path: krediPath(v) }] });
 }
 
 // ---------- Hubs ----------
@@ -279,7 +285,7 @@ const HOME_PRIORITY = ['/maas-hesaplama/', '/kidem-tazminati-hesaplama/', '/kira
 const HOME_ORDER = [...CALCULATORS].sort((a, b) => { const i = (c) => { const k = HOME_PRIORITY.indexOf(c.path); return k < 0 ? 99 : k; }; return i(a) - i(b); });
 const asg = E.brutNet(P.asgariBrut).aylar[0];
 layout({
-  path: '/', title: `${SITE.name} – Güncel Maaş, Tazminat, Kira ve Kredi Hesaplama ${P.year}`, description: SITE.description,
+  path: '/', title: `${SITE.name} – Maaş, Tazminat, Kira, Kredi Hesaplama ${P.year}`, description: SITE.description,
   schema: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'tr' }],
   body: `<h1 style="margin-top:28px">Güncel hesaplamalar, tek yerde</h1>
 <p class="lead">${P.year} vergi dilimleri, asgari ücret, kıdem tavanı ve kira artış oranlarıyla güncel, ücretsiz ve hızlı hesaplama araçları. Girdiğiniz bilgiler tarayıcınızdan çıkmaz.</p>
@@ -343,7 +349,7 @@ ${FACTS.map((f) => `- [${f.baslik}](${SITE.url}/api/v1/dogrulanmis_bilgiler?konu
 writeFileSync(join(OUT, 'llms.txt'), llms);
 const ex = TOOLS.find((t) => t.name === 'maas_brutten_nete');
 layout({
-  path: '/yapay-zeka/', title: `${SITE.name} API ve MCP – Yapay Zekâ Asistanları İçin Hesaplama Araçları`, description: 'Hesap Çantası hesaplamalarını ChatGPT, Claude ve diğer yapay zekâ asistanlarında MCP veya REST API ile kullanın. Ücretsiz, anahtar gerekmez.',
+  path: '/yapay-zeka/', title: `${SITE.name} API ve MCP: Yapay Zekâ İçin Hesaplama`, description: 'Hesap Çantası hesaplamalarını ChatGPT, Claude ve diğer yapay zekâ asistanlarında MCP veya REST API ile kullanın. Ücretsiz, anahtar gerekmez.',
   body: `<h1 style="margin-top:28px">Yapay zekâ asistanları ve geliştiriciler için</h1>
 <p class="lead">Sitedeki tüm hesaplamalar, aynı resmî parametrelerle, makinelerin doğrudan çağırabileceği biçimde de sunulur. Ücretsizdir ve anahtar gerekmez.</p>
 <h2>MCP sunucusu</h2><p>Claude, ChatGPT veya MCP destekleyen bir uygulamada <b>özel bağlayıcı</b> ekleyip şu adresi girin:</p><pre class="code">${SITE.url}/mcp</pre><p>Asistan, “50.000 TL brüt kaç net?” gibi sorularda hesaplamayı bu araçlarla yapar ve sonuçla birlikte ilgili sayfanın bağlantısını verir.</p>
@@ -381,4 +387,5 @@ writeFileSync(join(OUT, '_headers'), `/assets/*
   Access-Control-Allow-Origin: *
 `);
 
+if (seoErrors.length) { console.error(`SEO length check failed (${seoErrors.length}):\n` + seoErrors.join('\n')); process.exit(1); }
 console.log(`Built ${pages.length} pages → dist/`);

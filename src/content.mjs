@@ -15,7 +15,7 @@ export const CALCULATORS = [
   {
     path: '/maas-hesaplama/', short: 'Maaş hesaplama', tile: 'Brütten nete ve netten brüte, 12 aylık bordro',
     h1: `Maaş hesaplama ${Y}: brütten nete, netten brüte`,
-    title: `Maaş Hesaplama ${Y} – Brütten Nete ve Netten Brüte (12 Aylık Bordro)`,
+    title: `Maaş Hesaplama ${Y}: Brütten Nete ve Netten Brüte`,
     description: `${Y} vergi dilimleri ve asgari ücret istisnasıyla brütten nete, netten brüte maaş hesaplama. Aylık SGK, gelir vergisi, damga vergisi ve işveren maliyeti.`,
     lead: `Brüt veya net maaşınızı girin; ${Y} yılının 12 ayı için SGK, gelir vergisi, damga vergisi ve işverene maliyeti görün.`,
     form: `<form class="calc" data-calc="maas">
@@ -119,7 +119,7 @@ ${go}</form>`,
   {
     path: '/ikramiye-hesaplama/', short: 'İkramiye hesaplama', tile: 'Brüt ikramiyenin neti ve vergisi',
     h1: `İkramiye hesaplama ${Y}: net ne kadar kalır?`,
-    title: `İkramiye Hesaplama ${Y} – Brüt İkramiye Net Ne Kadar? Vergi ve SGK Kesintisi`,
+    title: `İkramiye Hesaplama ${Y}: Brüt İkramiye Net Ne Kadar?`,
     description: `Brüt ikramiyenizin net tutarını hesaplayın: ödendiği aya göre SGK, gelir vergisi dilimi ve damga vergisi kesintileri. ${Y} parametreleriyle.`,
     lead: 'Aylık brüt maaşınızı, brüt ikramiye tutarını ve ödeneceği ayı girin.',
     form: `<form class="calc" data-calc="ikramiye"><div class="row2">${money('brut', 'Aylık brüt maaş (₺)', '75.000')}${money('ikramiye', 'Brüt ikramiye (₺)', '75.000')}</div><label>Ödeneceği ay<select name="ay">${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'].map((m, i) => `<option value="${i + 1}"${i === 11 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>${go}</form>`,
@@ -173,7 +173,7 @@ ${go}</form>`,
   {
     path: '/mtv-hesaplama/', short: 'MTV hesaplama', tile: `${P.mtvYil} motorlu taşıtlar vergisi`,
     h1: `MTV hesaplama ${P.mtvYil}: otomobil motorlu taşıtlar vergisi`,
-    title: `MTV Hesaplama ${P.mtvYil} – Motor Hacmi, Yaş ve Taşıt Değerine Göre Motorlu Taşıtlar Vergisi`,
+    title: `MTV Hesaplama ${P.mtvYil}: Motorlu Taşıtlar Vergisi Ne Kadar?`,
     description: `${P.mtvYil} otomobil MTV tutarını motor hacmi, model yılı ve taşıt değerine göre hesaplayın. Ocak ve Temmuz taksitleri, ${P.mtvYil + 1} artış aralığı.`,
     lead: 'Aracınızın motor hacmini, model yılını ve (2018 ve sonrası tescilde) ilk tescildeki taşıt değerini girin.',
     form: `<form class="calc" data-calc="mtv"><label>İlk tescil tarihi<select name="tescil"><option value="yeni">1 Ocak 2018 ve sonrası</option><option value="eski">31 Aralık 2017 ve öncesi</option></select></label><div class="row2"><label>Motor silindir hacmi (cm³)<input name="cc" inputmode="numeric" value="1598"></label><label>Model yılı<input name="yil" inputmode="numeric" value="2023"></label></div><div data-yeni>${money('deger', 'Taşıt değeri (ilk tescil, KDV hariç ₺)', '450.000')}</div>${go}</form>`,
@@ -196,7 +196,7 @@ ${go}</form>`,
   {
     path: '/kira-geliri-vergisi-hesaplama/', short: 'Kira geliri vergisi', tile: `${P.kiraGeliri.yil} konut kira beyanı, istisna ${fmt(P.kiraGeliri.istisna, 0)} TL`,
     h1: `Kira geliri vergisi hesaplama (${P.kiraGeliri.yil} geliri, ${P.kiraGeliri.yil + 1} beyanı)`,
-    title: `Kira Geliri Vergisi Hesaplama ${P.kiraGeliri.yil + 1} – ${fmt(P.kiraGeliri.istisna, 0)} TL İstisna, Götürü Gider ve Ödenecek Vergi`,
+    title: `Kira Geliri Vergisi Hesaplama ${P.kiraGeliri.yil + 1}: Ödenecek Vergi`,
     description: `${P.kiraGeliri.yil} yılı konut kira geliriniz için ${P.kiraGeliri.yil + 1} Mart'ta ödenecek gelir vergisini hesaplayın: ${fmt(P.kiraGeliri.istisna, 0)} TL istisna, %15 götürü gider, vergi dilimi ve taksitler.`,
     lead: 'Konutunuzdan aldığınız kirayı girin. Hesaplama istisnayı, götürü gideri ve vergi dilimlerini uygular.',
     form: `<form class="calc" data-calc="kirageliri"><div class="row2">${money('kira', 'Kira tutarı (₺)', '20.000')}<label>Tutar<select name="donem"><option value="aylik">Aylık</option><option value="yillik">Yıllık</option></select></label></div><div class="row2"><label>Gider yöntemi<select name="gider"><option value="goturu">Götürü gider (%15)</option><option value="gercek">Gerçek gider</option></select></label><div data-gercek>${money('gg', 'Yıllık gerçek gider (₺)', '')}</div></div>${money('diger', 'Diğer yıllık brüt gelirleriniz (ücret vb., ₺)', '')}<label class="check"><input type="checkbox" name="ticari"> Ticari, zirai veya mesleki kazancım var</label>${go}</form>`,
@@ -218,7 +218,7 @@ ${go}</form>`,
   {
     path: '/bayram-mesaisi-hesaplama/', short: 'Bayram mesaisi', tile: 'Bayram ve resmî tatilde çalışma ücreti',
     h1: 'Bayram mesaisi hesaplama: resmî tatilde çalışma ücreti',
-    title: 'Bayram Mesaisi Hesaplama 2027 – Ramazan ve Kurban Bayramında Çalışma Ücreti',
+    title: 'Bayram Mesaisi Hesaplama 2027: Bayramda Çalışma Ücreti',
     description: 'Ramazan Bayramı, Kurban Bayramı ve resmî tatillerde çalışırsanız ne kadar ek ücret alırsınız? Günlük ücret, arife yarım günü ve 2027 tatil takvimi.',
     lead: 'Brüt maaşınızı ve tatilde çalıştığınız gün sayısını girin (arife günleri yarım gündür).',
     form: `<form class="calc" data-calc="bayram"><div class="row2">${money('brut', 'Aylık brüt maaş (₺)', '45.000')}<label>Çalışılan tatil günü<input name="gun" inputmode="decimal" value="3,5"></label></div><label>Ödeneceği ay<select name="ay">${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'].map((m, i) => `<option value="${i + 1}"${i === 2 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>${go}</form>`,
@@ -251,7 +251,7 @@ ${go}</form>`,
   {
     path: '/emlak-vergisi-hesaplama/', short: 'Emlak vergisi', tile: 'Konut, işyeri, arsa · taksitler',
     h1: `Emlak vergisi hesaplama ${Y}`,
-    title: `Emlak Vergisi Hesaplama ${Y} – Konut, İşyeri, Arsa ve Taksit Tutarları`,
+    title: `Emlak Vergisi Hesaplama ${Y}: Konut, İşyeri ve Arsa`,
     description: `${Y} emlak vergisini vergi değerinden hesaplayın: konut binde 1 (büyükşehirde binde 2), işyeri, arsa ve arazi oranları, hisse payı ve iki taksit tutarı.`,
     lead: 'Taşınmazın vergi değerini, türünü ve bulunduğu yeri seçin. Yıllık vergiyi ve iki taksiti görün.',
     form: `<form class="calc" data-calc="emlak">
@@ -301,7 +301,7 @@ ${go}</form>`,
   {
     path: '/kredi-hesaplama/', short: 'Kredi hesaplama', tile: 'KKDF/BSMV dahil taksit ve ödeme planı',
     h1: `Kredi hesaplama ${Y}: taksit ve ödeme planı`,
-    title: `Kredi Hesaplama ${Y} – KKDF ve BSMV Dahil Taksit ve Ödeme Planı`,
+    title: `Kredi Hesaplama ${Y}: KKDF ve BSMV Dahil Taksit`,
     description: 'İhtiyaç, taşıt ve konut kredisi için aylık taksit, toplam geri ödeme ve vergiler dahil ödeme planını hesaplayın.',
     lead: 'Bankanın verdiği aylık faiz oranını girin. İhtiyaç ve taşıt kredilerinde %15 KKDF ve %15 BSMV otomatik eklenir.',
     form: `<form class="calc" data-calc="kredi">
@@ -417,7 +417,7 @@ export const INFO_PAGES = [
   {
     path: `/asgari-ucret-${Y}/`, short: `Asgari ücret ${Y}`, tile: `Net ${tl(P.asgariNet)}`,
     h1: `Asgari ücret ${Y}: net ${tl(P.asgariNet)}`,
-    title: `Asgari Ücret ${Y} – Net ${fmt(P.asgariNet)} TL, Brüt ${fmt(P.asgariBrut)} TL ve İşveren Maliyeti`,
+    title: `Asgari Ücret ${Y}: Net ${fmt(P.asgariNet)} TL, Brüt ${fmt(P.asgariBrut)} TL`,
     description: `${Y} asgari ücret: brüt ${tl(P.asgariBrut)}, net ${tl(P.asgariNet)}. Kesintiler, vergi istisnası ve işverene maliyet tablosu.`,
     body: () => {
       const a = asg.aylar[0];
@@ -433,8 +433,8 @@ export const INFO_PAGES = [
   {
     path: `/asgari-ucret-${Y + 1}/`, short: `Asgari ücret ${Y + 1}`, tile: 'Zam senaryoları: net, brüt, maliyet',
     h1: `Asgari ücret ${Y + 1}: zam senaryoları`,
-    title: `Asgari Ücret ${Y + 1} – Zam Oranına Göre Net, Brüt ve İşveren Maliyeti`,
-    description: `${Y + 1} asgari ücret ne kadar olur? %15, %20, %25 ve %30 zam senaryolarında net ve brüt asgari ücret ile işverene maliyet tablosu. Resmî rakam açıklanınca güncellenir.`,
+    title: `Asgari Ücret ${Y + 1}: Zam Senaryolarıyla Net ve Brüt`,
+    description: `${Y + 1} asgari ücret ne kadar olur? %15, %20, %25 ve %30 zam senaryolarında net, brüt ve işveren maliyeti. Resmî rakam açıklanınca güncellenir.`,
     body: () => {
       const oranlar = [0.15, 0.20, 0.25, 0.30];
       const kesinti = P.sgkIsci + P.issizlikIsci;
@@ -455,8 +455,8 @@ export const INFO_PAGES = [
   {
     path: `/gelir-vergisi-dilimleri-${Y}/`, short: `Vergi dilimleri ${Y}`, tile: '%15 – %40 ücret tarifesi',
     h1: `Gelir vergisi dilimleri ${Y}`,
-    title: `Gelir Vergisi Dilimleri ${Y} – Ücret Gelirleri Tarifesi (%15–%40)`,
-    description: `${Y} ücret gelirleri gelir vergisi tarifesi: 190.000 TL'ye kadar %15, 400.000 TL'ye kadar %20, 1.500.000 TL'ye kadar %27, 5.300.000 TL'ye kadar %35, üzeri %40.`,
+    title: `Gelir Vergisi Dilimleri ${Y}: Ücret Tarifesi (%15–%40)`,
+    description: `${Y} ücret gelir vergisi tarifesi: 190.000 TL'ye kadar %15, 400.000 TL'ye kadar %20, 1.500.000 TL'ye kadar %27, 5.300.000 TL'ye kadar %35, üzeri %40.`,
     body: () => `<p class="lead">${Y} yılında ücret gelirlerine 332 Seri No.lu Gelir Vergisi Genel Tebliği ile belirlenen beş dilimli tarife uygulanır.</p>
 <h2>Ücret gelirleri tarifesi</h2><div class="tablewrap"><table><thead><tr><th>Kümülatif matrah</th><th>Oran</th><th>Dilim sonuna kadar toplam vergi</th></tr></thead><tbody>${dilimRows()}</tbody></table></div>
 <p>Ücret dışı gelirlerde (kira, serbest meslek, ticari kazanç) üçüncü dilim 1.000.000 TL'de biter; ücretlilerde bu sınır 1.500.000 TL'dir.</p>
@@ -466,8 +466,8 @@ export const INFO_PAGES = [
   {
     path: `/gelir-vergisi-dilimleri-${P.yenidenDegerleme.uygulanacakYil}/`, short: `Vergi dilimleri ${P.yenidenDegerleme.uygulanacakYil}`, tile: P.yenidenDegerleme.uygulanacakYil > Y ? 'Olası tarife (yeniden değerleme ile)' : 'Ücret gelirleri tarifesi',
     h1: `Gelir vergisi dilimleri ${P.yenidenDegerleme.uygulanacakYil}: ne olacak?`,
-    title: `Gelir Vergisi Dilimleri ${P.yenidenDegerleme.uygulanacakYil} – %${fmt(P.yenidenDegerleme.oran)} Yeniden Değerlemeyle Olası Tarife`,
-    description: `${P.yenidenDegerleme.uygulanacakYil} gelir vergisi dilimleri ne olacak? %${fmt(P.yenidenDegerleme.oran)} yeniden değerleme oranı ve GVK 123'e göre her dilim sınırının yasal aralığı; ücret ve ücret dışı gelirler için.`,
+    title: `Gelir Vergisi Dilimleri ${P.yenidenDegerleme.uygulanacakYil}: Olası Tarife ve Yasal Aralık`,
+    description: `${P.yenidenDegerleme.uygulanacakYil} gelir vergisi dilimleri ne olacak? %${fmt(P.yenidenDegerleme.oran)} yeniden değerleme oranı ve GVK 123'e göre her dilim sınırının yasal aralığı.`,
     body: () => {
       const yd = P.yenidenDegerleme, N = yd.uygulanacakYil;
       const tab = (now) => { let pa = 0; return now.map(([lim, r]) => { const [lo, hi] = E.dilimAraligi(lim); const row = `<tr><td>%${r * 100}</td><td>${lim === Infinity ? `${fmt(pa, 0)} TL üzeri` : `${fmt(lim, 0)} TL'ye kadar`}</td><td>${lim === Infinity ? '—' : `<b>${fmt(lo, 0)} – ${fmt(hi, 0)} TL</b>`}</td></tr>`; pa = lim; return row; }).join(''); };
