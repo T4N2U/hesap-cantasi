@@ -3,7 +3,7 @@
 
 export const PARAMS = {
   year: 2026,
-  updated: '2026-12-03',
+  updated: '2026-12-05',
   asgariBrut: 33030.00,
   asgariNet: 28075.50,
   sgkIsci: 0.14,
