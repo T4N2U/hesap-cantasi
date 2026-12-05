@@ -138,9 +138,15 @@ ${go}</form>`,
   {
     path: '/emekli-memur-zammi-hesaplama/', short: 'Emekli ve memur zammı', tile: `${P.memurEmekli.donem} zam oranı ve yeni maaş`,
     h1: `Emekli ve memur zammı hesaplama (${P.memurEmekli.donem})`,
-    title: `Emekli ve Memur Zammı Hesaplama ${P.memurEmekli.donem} – SSK, Bağ-Kur, Memur Yeni Maaş`,
-    description: `${P.memurEmekli.donem} SSK, Bağ-Kur ve memur zammını hesaplayın: 6 aylık enflasyon, toplu sözleşme zammı ve enflasyon farkıyla yeni maaşınız. Aylık TÜFE verileriyle güncellenir.`,
-    lead: 'Maaşınızı ve grubunuzu seçin. 6 aylık enflasyon kutusu, şu ana kadar açıklanan aylarla doldurulmuştur; kesinleşen rakamla değiştirebilirsiniz.',
+    title: `Emekli ve Memur Zammı ${P.memurEmekli.donem}: Zamlı Maaş Hesaplama`,
+    // Running totals come only from PARAMS.memurEmekli (TÜİK monthly TÜFE, each sourced in engine.js); nothing is projected.
+    description: (() => { const M = P.memurEmekli, k = E.kumulatifTufe(M.aylar) * 100, m = E.memurEmekliZam({ maas: 1, tur: 'memur', enf: k }).oran * 100;
+      return M.kesin ? `${M.donem} SSK, Bağ-Kur ve memur zammı kesinleşti: emekliye %${fmt(k)}, memura %${fmt(m)}. Maaşınızı girin, zamlı maaşınızı hesaplayın.`
+        : `${M.donem} emekli ve memur zammı: ${M.aylar.length} aylık enflasyon farkı %${fmt(k)}. Maaşınızı girin, zamlı maaşınızı hesaplayın.`; })(),
+    lead: (() => { const M = P.memurEmekli, k = E.kumulatifTufe(M.aylar) * 100, m = E.memurEmekliZam({ maas: 1, tur: 'memur', enf: k }).oran * 100;
+      const span = `${M.aylar[0][0].split(' ')[0]}–${M.aylar[M.aylar.length - 1][0]}`;
+      return M.kesin ? `<b>Kesinleşti:</b> SSK ve Bağ-Kur emeklisine %${fmt(k)}, memura %${fmt(m)} zam. Maaşınızı ve grubunuzu seçin.`
+        : `<b>Şu ana kadar (${span}, ${M.aylar.length} ay):</b> SSK ve Bağ-Kur emeklisi için %${fmt(k)}, memur için %${fmt(m)}. <b>Kesin değil:</b> ${M.kalan.join(', ')} verisi açıklanınca bu sayfa aynı gün güncellenir.<br>Maaşınızı ve grubunuzu seçin; 6 aylık enflasyon kutusu açıklanan aylarla doldurulmuştur.`; })(),
     form: (() => { const k = E.kumulatifTufe(P.memurEmekli.aylar) * 100; return `<form class="calc" data-calc="memur"><label>Grup<select name="tur"><option value="emekli">SSK veya Bağ-Kur emeklisi</option><option value="memur">Memur</option><option value="memur-emekli">Memur emeklisi</option></select></label><div class="row2">${money('maas', 'Mevcut aylık net maaş (₺)', '20.000')}<label>6 aylık enflasyon (%)<input name="enf" inputmode="decimal" value="${fmt(k)}"></label></div><div class="row2" data-memur>${money('tso', 'Önceki dönem toplu sözleşme zammı (%)', String(P.memurEmekli.tsOnceki))}${money('tsy', 'Yeni dönem toplu sözleşme zammı (%)', String(P.memurEmekli.tsYeni))}</div>${go}</form>`; })(),
     content: () => {
       const M = P.memurEmekli, k = Math.round(E.kumulatifTufe(M.aylar) * 10000) / 10000;
@@ -158,6 +164,7 @@ ${go}</form>`,
 <p>En düşük emekli aylığı ve bayram ikramiyesi ayrıca kanunla belirlenir; otomatik olarak artmaz. Kendi maaş artışınızı yorumlamak için <a href="/zam-hesaplama/">zam hesaplama</a> aracını kullanabilirsiniz.</p>`;
     },
     faq: [
+      ['Şu ana kadar emekli zammı ne kadar?', 'Bu sayfanın en üstündeki kutu, TÜİK’in o güne kadar açıkladığı aylık enflasyonla hesaplanan güncel toplamı gösterir. Son ay açıklanmadan oran kesinleşmez.'],
       ['Emekli zammı ne zaman belli olur?', 'Ocak zammı, TÜİK’in Aralık enflasyonunu açıkladığı 3 Ocak civarında; Temmuz zammı ise Haziran enflasyonunun açıklandığı 3 Temmuz civarında kesinleşir.'],
       ['SSK ve Bağ-Kur emeklisi aynı zammı mı alır?', 'Evet. İkisi de önceki 6 ayın TÜFE artışı kadar zam alır.'],
       ['Memur enflasyon farkı nasıl hesaplanır?', '(1 + 6 aylık enflasyon) ÷ (1 + o dönemin toplu sözleşme zammı) − 1. Sonuç sıfırdan büyükse yeni dönem toplu sözleşme zammıyla çarpılarak eklenir.'],
