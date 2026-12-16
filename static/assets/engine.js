@@ -30,6 +30,8 @@ export const PARAMS = {
     { maxGun: 365, oran: 0.15 },
     { maxGun: Infinity, oran: 0.10 },
   ],
+  // Tüketici kredisi (ihtiyaç/taşıt): faiz üzerinden %15 KKDF + %15 BSMV; konut kredisi muaf.
+  // Kaynak: muhasebenews.com (KKDF kesintisi, kredi maliyet analizi) + hemenhesap.com; kontrol 16 Ara 2026.
   kkdf: 0.15,
   bsmvTuketici: 0.15,
   // Ocak/Temmuz memur ve emekli zammı: dönemin aylık TÜFE değişimleri (TÜİK). kesin=false iken 6 ay tamamlanmamıştır.
