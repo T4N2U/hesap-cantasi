@@ -7,6 +7,7 @@ import { CALCULATORS, INFO_PAGES, LEGAL_PAGES } from './content.mjs';
 import { pick as pickGundem } from '../static/assets/season.js';
 import { TOOLS, schemaFor } from '../lib/tools.js';
 import { FACTS } from '../lib/facts.js';
+import { INDEXED_AMOUNTS as IDX } from './indexed-amounts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
@@ -18,7 +19,8 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 cpSync(join(ROOT, 'static'), OUT, { recursive: true });
 
-const pages = []; // for sitemap
+const pages = []; // indexable pages, for the sitemap
+let pageCount = 0;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const trDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${E.AYLAR[m - 1]} ${y}`; };
 
@@ -31,7 +33,7 @@ function adSlot(name) {
 // refuses any page over those limits instead of publishing a cut-off result. Shorten the text; never raise the limits.
 const SEO_MAX = { title: 60, description: 155 };
 const seoErrors = [];
-function layout({ path, title, description, body, schema = [], crumbs = [] }) {
+function layout({ path, title, description, body, schema = [], crumbs = [], index = true }) {
   if ([...title].length > SEO_MAX.title) seoErrors.push(`${path}: title ${[...title].length} > ${SEO_MAX.title}: ${title}`);
   if ([...(description || '')].length > SEO_MAX.description) seoErrors.push(`${path}: description ${[...description].length} > ${SEO_MAX.description}`);
   const url = SITE.url + path;
@@ -46,7 +48,7 @@ function layout({ path, title, description, body, schema = [], crumbs = [] }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${index ? '' : '\n<meta name="robots" content="noindex,follow">'}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${SITE.name}"><meta property="og:locale" content="tr_TR">
 <meta name="theme-color" content="#0f6b4f">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -67,7 +69,8 @@ ${SITE.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beac
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
-  pages.push(path);
+  pageCount++;
+  if (index) pages.push(path);
 }
 
 const faqSchema = (faq) => faq?.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) } : null;
@@ -112,7 +115,11 @@ for (let v = 130000; v <= 250000; v += 10000) netAmounts.push(v);
 
 const bordroTable = (r) => `<div class="tablewrap"><table><thead><tr><th>Ay</th><th>Brüt</th><th>SGK+İşsizlik</th><th>Gelir V.</th><th>Damga V.</th><th>Net</th></tr></thead><tbody>${r.aylar.map((a) => `<tr><td>${a.ay}</td><td>${fmt(a.brut)}</td><td>${fmt(a.sgk + a.issizlik)}</td><td>${fmt(a.gv)}</td><td>${fmt(a.damga)}</td><td><b>${fmt(a.net)}</b></td></tr>`).join('')}<tr><td><b>Toplam</b></td><td>${fmt(r.toplam.brut)}</td><td>${fmt(r.toplam.sgk + r.toplam.issizlik)}</td><td>${fmt(r.toplam.gv)}</td><td>${fmt(r.toplam.damga)}</td><td><b>${fmt(r.toplam.net)}</b></td></tr></tbody></table></div>`;
 const kStr = (v) => fmt(v, 0);
-const nearby = (arr, v, mk) => { const i = arr.indexOf(v); return arr.slice(Math.max(0, i - 4), i + 5).filter((x) => x !== v).map((x) => `<li><a href="${mk(x)}">${kStr(x)} TL</a></li>`).join(''); };
+// The 8 closest amounts that are open to search engines (never link to noindex pages).
+const nearby = (arr, v, mk) => {
+  const near = arr.filter((x) => x !== v).sort((a, b) => Math.abs(a - v) - Math.abs(b - v)).slice(0, 8).sort((a, b) => a - b);
+  return near.length ? `<h2>Yakın tutarlar</h2><ul class="links">${near.map((x) => `<li><a href="${mk(x)}">${kStr(x)} TL</a></li>`).join('')}</ul>` : '';
+};
 const brutPath = (v) => `/maas/${v}-tl-brut-kac-tl-net/`;
 const netPath = (v) => `/maas/${v}-tl-net-kac-tl-brut/`;
 
@@ -142,9 +149,9 @@ ${adSlot('prog-top')}
 ${bordroTable(r)}
 <section class="prose"><h2>Nasıl hesaplandı?</h2><p>Brüt maaştan %14 SGK işçi payı ve %1 işsizlik sigortası düşülerek gelir vergisi matrahı bulunur. Gelir vergisi ${P.year} ücret tarifesine göre kümülatif matrah üzerinden hesaplanır; asgari ücrete isabet eden gelir vergisi ve damga vergisi istisna edilir. Damga vergisi brüt ücretin binde 7,59'udur. Ayrıntılar için <a href="/gelir-vergisi-dilimleri-2026/">gelir vergisi dilimleri</a> sayfasına bakın.</p></section>
 ${faqHtml(faq)}
-<h2>Yakın tutarlar</h2><ul class="links">${nearby(brutAmounts, v, brutPath)}</ul>
+${nearby(IDX.brut, v, brutPath)}
 </div>${sidebar('', '')}</div>`;
-  layout({ path: brutPath(v), title: `${kStr(v)} TL Brüt Maaş Kaç TL Net? ${P.year} Hesaplama`, description: `${kStr(v)} TL brüt maaşın ${P.year} net karşılığı Ocak ayında ${tl(o.net)}. 12 aylık bordro, vergi dilimi ve işveren maliyeti.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Maaş hesaplama', path: '/maas-hesaplama/' }, { name: `${kStr(v)} TL brüt`, path: brutPath(v) }] });
+  layout({ path: brutPath(v), index: IDX.brut.includes(v), title: `${kStr(v)} TL Brüt Maaş Kaç TL Net? ${P.year} Hesaplama`, description: `${kStr(v)} TL brüt maaşın ${P.year} net karşılığı Ocak ayında ${tl(o.net)}. 12 aylık bordro, vergi dilimi ve işveren maliyeti.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Maaş hesaplama', path: '/maas-hesaplama/' }, { name: `${kStr(v)} TL brüt`, path: brutPath(v) }] });
 }
 
 for (const v of netAmounts) {
@@ -169,9 +176,9 @@ ${adSlot('prog-top')}
 <h2>${kStr(v)} TL net için 12 aylık brüt tablo</h2>
 ${bordroTable(r)}
 ${faqHtml(faq)}
-<h2>Yakın tutarlar</h2><ul class="links">${nearby(netAmounts, v, netPath)}</ul>
+${nearby(IDX.net, v, netPath)}
 </div>${sidebar('', '')}</div>`;
-  layout({ path: netPath(v), title: `${kStr(v)} TL Net Maaş Kaç TL Brüt? ${P.year} Hesaplama`, description: `${kStr(v)} TL net maaş için ${P.year} Ocak brüt karşılığı ${tl(o.brut)}. 12 aylık netten brüte tablo ve işveren maliyeti.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Maaş hesaplama', path: '/maas-hesaplama/' }, { name: `${kStr(v)} TL net`, path: netPath(v) }] });
+  layout({ path: netPath(v), index: IDX.net.includes(v), title: `${kStr(v)} TL Net Maaş Kaç TL Brüt? ${P.year} Hesaplama`, description: `${kStr(v)} TL net maaş için ${P.year} Ocak brüt karşılığı ${tl(o.brut)}. 12 aylık netten brüte tablo ve işveren maliyeti.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Maaş hesaplama', path: '/maas-hesaplama/' }, { name: `${kStr(v)} TL net`, path: netPath(v) }] });
 }
 
 // ---------- Programmatic: kira artışı ----------
@@ -197,9 +204,9 @@ ${adSlot('prog-top')}
 <h2>Aylara göre ${kStr(v)} TL kira artışı</h2>
 <div class="tablewrap"><table><thead><tr><th>Uygulama ayı</th><th>Oran</th><th>Artış</th><th>Yeni kira</th></tr></thead><tbody>${rows}</tbody></table></div>
 ${faqHtml(faq)}
-<h2>Yakın tutarlar</h2><ul class="links">${nearby(kiraAmounts, v, kiraPath)}</ul>
+${nearby(IDX.kira, v, kiraPath)}
 </div>${sidebar('', '')}</div>`;
-  layout({ path: kiraPath(v), title: `${kStr(v)} TL Kira Ne Kadar Olur? ${kNow.ay} Kira Artışı`, description: `${kNow.ay} kira artış oranı %${fmt(kNow.oran)} ile ${kStr(v)} TL kira en fazla ${tl(r.yeni)} olur. Önceki aylarla karşılaştırma tablosu.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kira artış hesaplama', path: '/kira-artis-hesaplama/' }, { name: `${kStr(v)} TL kira`, path: kiraPath(v) }] });
+  layout({ path: kiraPath(v), index: IDX.kira.includes(v), title: `${kStr(v)} TL Kira Ne Kadar Olur? ${kNow.ay} Kira Artışı`, description: `${kNow.ay} kira artış oranı %${fmt(kNow.oran)} ile ${kStr(v)} TL kira en fazla ${tl(r.yeni)} olur. Önceki aylarla karşılaştırma tablosu.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kira artış hesaplama', path: '/kira-artis-hesaplama/' }, { name: `${kStr(v)} TL kira`, path: kiraPath(v) }] });
 }
 
 // ---------- Programmatic: kıdem tazminatı by salary ----------
@@ -230,9 +237,9 @@ ${adSlot('prog-top')}
 <div class="tablewrap"><table><thead><tr><th>Süre</th><th>Brüt</th><th>Damga V.</th><th>Net</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">Ay ve günler orantılı eklenir. Tablo ${trDate(tavanNow.from)} – ${trDate(tavanNow.to)} tavanıyla hesaplanmıştır.</p>
 ${faqHtml(faq)}
-<h2>Yakın tutarlar</h2><ul class="links">${nearby(kidemAmounts, v, kidemPath)}</ul>
+${nearby(IDX.kidem, v, kidemPath)}
 </div>${sidebar('', '')}</div>`;
-  layout({ path: kidemPath(v), title: `${kStr(v)} TL Maaşla Kıdem Tazminatı Ne Kadar? ${P.year} Tablo`, description: `${kStr(v)} TL brüt maaşla 1–30 yıl kıdem tazminatı tablosu. Yıl başına net ${tl(esas * (1 - P.damga))}, güncel tavan ${tl(tavanNow.tutar)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kıdem tazminatı', path: '/kidem-tazminati-hesaplama/' }, { name: `${kStr(v)} TL maaş`, path: kidemPath(v) }] });
+  layout({ path: kidemPath(v), index: IDX.kidem.includes(v), title: `${kStr(v)} TL Maaşla Kıdem Tazminatı Ne Kadar? ${P.year} Tablo`, description: `${kStr(v)} TL brüt maaşla 1–30 yıl kıdem tazminatı tablosu. Yıl başına net ${tl(esas * (1 - P.damga))}, güncel tavan ${tl(tavanNow.tutar)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kıdem tazminatı', path: '/kidem-tazminati-hesaplama/' }, { name: `${kStr(v)} TL maaş`, path: kidemPath(v) }] });
 }
 
 // ---------- Programmatic: kredi taksit tables by amount ----------
@@ -261,9 +268,14 @@ ${adSlot('prog-top')}
 <div class="tablewrap"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>
 <p class="note">Aylık taksitler (₺), KKDF %15 ve BSMV %15 dahil. Konut kredisinde bu vergiler alınmaz; taksit daha düşük olur.</p>
 ${faqHtml(faq)}
-<h2>Diğer kredi tutarları</h2><ul class="links">${krediAmounts.filter((x) => x !== v).map((x) => `<li><a href="${krediPath(x)}">${kStr(x)} TL kredi</a></li>`).join('')}</ul>
+<h2>Diğer kredi tutarları</h2><ul class="links">${IDX.kredi.filter((x) => x !== v).map((x) => `<li><a href="${krediPath(x)}">${kStr(x)} TL kredi</a></li>`).join('')}</ul>
 </div>${sidebar('', '')}</div>`;
-  layout({ path: krediPath(v), title: `${kStr(v)} TL Kredi Taksit Hesaplama: 6–36 Ay Tablosu`, description: `${kStr(v)} TL ihtiyaç kredisinin 6–36 ay taksitleri, farklı faiz oranlarıyla. KKDF ve BSMV dahil; 24 ay %3,50 ile ${tl(ex.taksit)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kredi hesaplama', path: '/kredi-hesaplama/' }, { name: `${kStr(v)} TL kredi`, path: krediPath(v) }] });
+  layout({ path: krediPath(v), index: IDX.kredi.includes(v), title: `${kStr(v)} TL Kredi Taksit Hesaplama: 6–36 Ay Tablosu`, description: `${kStr(v)} TL ihtiyaç kredisinin 6–36 ay taksitleri, farklı faiz oranlarıyla. KKDF ve BSMV dahil; 24 ay %3,50 ile ${tl(ex.taksit)}.`, body, schema: [faqSchema(faq)], crumbs: [{ name: 'Kredi hesaplama', path: '/kredi-hesaplama/' }, { name: `${kStr(v)} TL kredi`, path: krediPath(v) }] });
+}
+
+for (const [k, all] of Object.entries({ brut: brutAmounts, net: netAmounts, kira: kiraAmounts, kidem: kidemAmounts, kredi: krediAmounts })) {
+  const bad = IDX[k].filter((v) => !all.includes(v));
+  if (bad.length) throw new Error(`indexed-amounts ${k}: no page is generated for ${bad.join(', ')}`);
 }
 
 // ---------- Hubs ----------
@@ -271,7 +283,7 @@ const hubLinks = (title, arr, mk, suffix) => `<h2>${title}</h2><ul class="links"
 layout({
   path: '/tum-hesaplamalar/', title: `Tüm Hesaplama Araçları | ${SITE.name}`, description: 'Maaş, tazminat, kira, kredi, mevduat, KDV ve günlük hesaplamaların tam listesi.',
   body: `<h1>Tüm hesaplamalar</h1><div class="tiles">${CALCULATORS.map((c) => `<a class="tile" href="${c.path}"><b>${c.short}</b><span>${c.tile}</span></a>`).join('')}${INFO_PAGES.map((c) => `<a class="tile" href="${c.path}"><b>${c.short}</b><span>${c.tile}</span></a>`).join('')}</div>
-${hubLinks('Brütten nete maaş tabloları', brutAmounts, brutPath, 'brüt')}${hubLinks('Netten brüte maaş tabloları', netAmounts, netPath, 'net')}${hubLinks('Kira artışı tabloları', kiraAmounts, kiraPath, 'kira')}${hubLinks('Kıdem tazminatı tabloları', kidemAmounts, kidemPath, 'maaş')}${hubLinks('Kredi taksit tabloları', krediAmounts, krediPath, 'kredi')}`,
+${hubLinks('Brütten nete maaş tabloları', IDX.brut, brutPath, 'brüt')}${hubLinks('Netten brüte maaş tabloları', IDX.net, netPath, 'net')}${hubLinks('Kira artışı tabloları', IDX.kira, kiraPath, 'kira')}${hubLinks('Kıdem tazminatı tabloları', IDX.kidem, kidemPath, 'maaş')}${hubLinks('Kredi taksit tabloları', IDX.kredi, krediPath, 'kredi')}`,
   crumbs: [{ name: 'Tüm hesaplamalar', path: '/tum-hesaplamalar/' }],
 });
 
@@ -297,9 +309,9 @@ ${gundemHtml()}
 <div class="kv"><span>Mevduat stopajı (6 aya kadar)</span><b>%17,5</b></div></div></div>
 <div class="tiles">${HOME_ORDER.map((c) => `<a class="tile" href="${c.path}"><b>${c.short}</b><span>${c.tile}</span></a>`).join('')}</div>
 ${adSlot('home')}
-<h2>Popüler maaş sorguları</h2><ul class="links">${[40000, 50000, 60000, 75000, 100000, 150000].map((v) => `<li><a href="${brutPath(v)}">${kStr(v)} TL brüt kaç net?</a></li>`).join('')}${[35000, 40000, 50000, 60000, 80000, 100000].map((v) => `<li><a href="${netPath(v)}">${kStr(v)} TL net kaç brüt?</a></li>`).join('')}</ul>
-<h2>Popüler kıdem ve kredi sorguları</h2><ul class="links">${[40000, 50000, 60000, 75000, 100000].map((v) => `<li><a href="${kidemPath(v)}">${kStr(v)} TL maaşla kıdem tazminatı</a></li>`).join('')}${[50000, 100000, 200000, 500000].map((v) => `<li><a href="${krediPath(v)}">${kStr(v)} TL kredi taksiti</a></li>`).join('')}</ul>
-<h2>Popüler kira sorguları</h2><ul class="links">${[10000, 15000, 20000, 25000, 30000, 40000].map((v) => `<li><a href="${kiraPath(v)}">${kStr(v)} TL kira ne kadar olur?</a></li>`).join('')}</ul>`,
+<h2>Popüler maaş sorguları</h2><ul class="links">${IDX.brut.map((v) => `<li><a href="${brutPath(v)}">${kStr(v)} TL brüt kaç net?</a></li>`).join('')}${IDX.net.map((v) => `<li><a href="${netPath(v)}">${kStr(v)} TL net kaç brüt?</a></li>`).join('')}</ul>
+<h2>Popüler kıdem ve kredi sorguları</h2><ul class="links">${IDX.kidem.map((v) => `<li><a href="${kidemPath(v)}">${kStr(v)} TL maaşla kıdem tazminatı</a></li>`).join('')}${[50000, 100000, 250000, 500000].map((v) => `<li><a href="${krediPath(v)}">${kStr(v)} TL kredi taksiti</a></li>`).join('')}</ul>
+<h2>Popüler kira sorguları</h2><ul class="links">${[10000, 15000, 17000, 20000, 25000, 30000].map((v) => `<li><a href="${kiraPath(v)}">${kStr(v)} TL kira ne kadar olur?</a></li>`).join('')}</ul>`,
 });
 
 // ---------- 404, sitemap, robots, headers ----------
@@ -388,4 +400,4 @@ writeFileSync(join(OUT, '_headers'), `/assets/*
 `);
 
 if (seoErrors.length) { console.error(`SEO length check failed (${seoErrors.length}):\n` + seoErrors.join('\n')); process.exit(1); }
-console.log(`Built ${pages.length} pages → dist/`);
+console.log(`Built ${pageCount - 1} pages (${pages.length} indexable) → dist/`); // -1: the 404 page
