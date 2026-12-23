@@ -413,6 +413,7 @@ const dilimRows = () => {
   }).join('');
 };
 
+const AS = P.asgariSonraki && P.asgariSonraki.yil === Y + 1 ? P.asgariSonraki : null;
 export const INFO_PAGES = [
   {
     path: `/asgari-ucret-${Y}/`, short: `Asgari ücret ${Y}`, tile: `Net ${tl(P.asgariNet)}`,
@@ -426,10 +427,28 @@ export const INFO_PAGES = [
 <tr><td>Brüt asgari ücret</td><td>${tl(P.asgariBrut)}</td></tr><tr><td>SGK işçi payı (%14)</td><td>${tl(a.sgk)}</td></tr><tr><td>İşsizlik sigortası işçi payı (%1)</td><td>${tl(a.issizlik)}</td></tr><tr><td>Gelir vergisi</td><td>0,00 ₺ (istisna)</td></tr><tr><td>Damga vergisi</td><td>0,00 ₺ (istisna)</td></tr><tr><td><b>Net asgari ücret</b></td><td><b>${tl(a.net)}</b></td></tr></tbody></table></div>
 <h2>İşverene maliyeti</h2><div class="tablewrap"><table><tbody><tr><td>5 puan SGK teşvikli</td><td>${tl(a.maliyet)}</td></tr><tr><td>Teşviksiz</td><td>${tl(E.brutNet(P.asgariBrut, { tesvik: false }).aylar[0].maliyet)}</td></tr></tbody></table></div>
 <h2>Asgari ücret vergi istisnası</h2><p>Tüm çalışanların ücretlerinin asgari ücrete isabet eden kısmı gelir vergisi ve damga vergisinden istisnadır. Aylık gelir vergisi istisnası Ocak–Haziran ${tl(asg.aylar[0].gvIstisna)}, Temmuz ${tl(asg.aylar[6].gvIstisna)}, Ağustos–Aralık ${tl(asg.aylar[7].gvIstisna)}'dir. Aylık damga vergisi istisnası ${tl(P.asgariBrut * P.damga)}'dir.</p>
-<p><a href="/maas-hesaplama/">Kendi maaşınızı hesaplayın →</a> · <a href="/asgari-ucret-${Y + 1}/">${Y + 1} zam senaryoları →</a></p>`;
+<p><a href="/maas-hesaplama/">Kendi maaşınızı hesaplayın →</a> · <a href="/asgari-ucret-${Y + 1}/">${AS ? `${AS.yil} asgari ücreti` : `${Y + 1} zam senaryoları`} →</a></p>`;
     },
     faq: [[`${Y} net asgari ücret ne kadar?`, `${tl(P.asgariNet)}.`], [`${Y} brüt asgari ücret ne kadar?`, `${tl(P.asgariBrut)}.`], ['Asgari ücretten vergi kesilir mi?', 'Hayır. Gelir vergisi ve damga vergisi istisnası nedeniyle yalnızca SGK ve işsizlik sigortası primi kesilir.']],
   },
+  // Next year's asgari ücret: the announced figure once PARAMS.asgariSonraki has it, labelled scenarios until then.
+  ...(AS ? [{
+    path: `/asgari-ucret-${AS.yil}/`, short: `Asgari ücret ${AS.yil}`, tile: `Net ${fmt(AS.net, 0)} ₺`,
+    h1: `Asgari ücret ${AS.yil}: net ${fmt(AS.net, 0)} TL`,
+    title: `Asgari Ücret ${AS.yil} Ne Kadar Oldu? Net ${fmt(AS.net, 0)} TL`,
+    description: `${AS.yil} asgari ücreti net ${fmt(AS.net, 0)} TL oldu. Artış oranı %${fmt(AS.artis)}, yeni tutar 1 Ocak ${AS.yil}'den itibaren geçerli.`,
+    body: () => `<p class="lead">${AS.yil} asgari ücreti ${AS.aciklandi} tarihinde açıklandı: aylık net <b>${fmt(AS.net, 0)} TL</b>. Yeni tutar 1 Ocak ${AS.yil}'den itibaren geçerli.</p>
+<h2>${Y} ve ${AS.yil} net asgari ücret</h2><div class="tablewrap"><table><tbody>
+<tr><td>${Y} net asgari ücret</td><td>${tl(P.asgariNet)}</td></tr><tr><td>${AS.yil} net asgari ücret</td><td><b>${fmt(AS.net, 0)} ₺</b></td></tr><tr><td>Artış oranı</td><td>%${fmt(AS.artis)}</td></tr></tbody></table></div>
+<h2>Brüt asgari ücret ve işverene maliyet</h2><p>Kuruşu kuruşuna brüt tutarı ve işverene maliyeti, Asgari Ücret Tespit Komisyonu kararı Resmî Gazete'de yayımlanınca bu sayfaya ekleyeceğiz.</p>
+<h2>Asgari ücretten hangi kesintiler yapılır?</h2><p>Asgari ücret gelir vergisi ve damga vergisinden istisnadır. Brüt ücretten yalnızca SGK ve işsizlik sigortası işçi payı kesilir. ${Y} yılının ayrıntılı tablosu: <a href="/asgari-ucret-${Y}/">asgari ücret ${Y}</a>.</p>
+<h2>Asgari ücret zammı maaşımı nasıl etkiler?</h2><p>Asgari ücretin üzerinde maaş alanlarda da vergi istisnası asgari ücretle birlikte artar; bu nedenle brüt maaşınız aynı kalsa bile netiniz bir miktar yükselebilir. <a href="/maas-hesaplama/">Maaş hesaplama</a> aracı şu anda ${Y} rakamlarıyla çalışır. Maaşınıza gelen zammı <a href="/zam-hesaplama/">zam hesaplama</a> aracıyla bulabilirsiniz.</p>`,
+    faq: [
+      [`${AS.yil} asgari ücret ne kadar oldu?`, `Aylık net ${fmt(AS.net, 0)} TL oldu.`],
+      [`${AS.yil} asgari ücrete yüzde kaç zam geldi?`, `Net asgari ücret %${fmt(AS.artis)} arttı: ${Y}'da ${fmt(P.asgariNet)} TL olan tutar ${fmt(AS.net, 0)} TL'ye çıktı.`],
+      ['Yeni asgari ücret ne zaman geçerli olacak?', `1 Ocak ${AS.yil}'den itibaren geçerli.`],
+    ],
+  }] : [
   {
     path: `/asgari-ucret-${Y + 1}/`, short: `Asgari ücret ${Y + 1}`, tile: 'Zam senaryoları: net, brüt, maliyet',
     h1: `Asgari ücret ${Y + 1}: zam senaryoları`,
@@ -451,7 +470,7 @@ export const INFO_PAGES = [
       [`${Y + 1} asgari ücret %25 zamla ne kadar olur?`, `${Y} oranlarıyla brüt ${tl(P.asgariBrut * 1.25)}, net ${tl(P.asgariBrut * 1.25 * (1 - P.sgkIsci - P.issizlikIsci))} olur.`],
       ['Asgari ücret ne zaman açıklanır?', 'Genellikle Aralık ayında Asgari Ücret Tespit Komisyonu tarafından açıklanır ve 1 Ocak\'tan itibaren geçerli olur.'],
     ],
-  },
+  }]),
   {
     path: `/gelir-vergisi-dilimleri-${Y}/`, short: `Vergi dilimleri ${Y}`, tile: '%15 – %40 ücret tarifesi',
     h1: `Gelir vergisi dilimleri ${Y}`,

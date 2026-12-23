@@ -7,6 +7,7 @@ export const GUNDEM = [
   { path: '/emlak-vergisi-hesaplama/', note: '2. taksitte son gün 30 Kasım', from: '10-20', to: '11-30', prio: 10 },
   { path: '/emlak-vergisi-hesaplama/', note: '1. taksitte son gün 31 Mayıs', from: '05-01', to: '05-31', prio: 10 },
   { path: '/emlak-vergisi-hesaplama/', note: '1. taksit dönemi başladı', from: '03-01', to: '04-30', prio: 6 },
+  { path: '/asgari-ucret-{Y1}/', note: 'Yeni asgari ücret açıklandı', from: '2026-12-22', to: '2026-12-31', prio: 10 },
   { path: '/asgari-ucret-{Y1}/', note: 'Yeni yıl rakamı bekleniyor: zam senaryoları', from: '11-10', to: '12-31', prio: 9 },
   { path: '/ikramiye-hesaplama/', note: 'Yıl sonu ikramiyesi net ne kalır?', from: '11-20', to: '12-31', prio: 8 },
   { path: '/maas-hesaplama/', note: 'Aralık’ta net maaş neden düşer?', from: '12-01', to: '12-31', prio: 7 },

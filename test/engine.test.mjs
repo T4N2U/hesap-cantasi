@@ -144,4 +144,6 @@ assert.equal(E.emlakVergisi({ deger: 5000000, muaf: true }).yillik, 0);
   const b = E.bayramMesaisi({ brut: 45000, gun: 3.5 });
   assert.equal(b.ek, 5250);
 }
+// 2027 asgari ücret (announced 22 Dec 2026): published net and raise agree with each other and with the 2026 net (28.075,50).
+{ const n = E.PARAMS.asgariSonraki; assert.equal(n.yil, E.PARAMS.year + 1); near((n.net / E.PARAMS.asgariNet - 1) * 100, n.artis, 0.005, 'asgari 2027 artış'); }
 console.log('All engine tests passed');

@@ -3,9 +3,13 @@
 
 export const PARAMS = {
   year: 2026,
-  updated: '2026-12-05',
+  updated: '2026-12-23',
   asgariBrut: 33030.00,
   asgariNet: 28075.50,
+  // Gelecek yılın asgari ücreti: Bakan Işıkhan, 22 Aralık 2026 (3. komisyon toplantısı). Kaynak: AA, bianet, Sözcü, Prozon; kontrol 23 Ara 2026.
+  // Brüt is left out on purpose: sources differ (42.966,00 / 42.965,88) until the komisyon kararı is in the Resmî Gazete.
+  // The calculators keep using the current year's values; when the year changes, move these into asgariBrut/asgariNet.
+  asgariSonraki: { yil: 2027, net: 36521, artis: 30.08, aciklandi: '22 Aralık 2026' },
   sgkIsci: 0.14,
   issizlikIsci: 0.01,
   sgkIsveren: 0.2175,      // 5 puan teşviksiz
