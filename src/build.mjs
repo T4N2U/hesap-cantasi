@@ -84,7 +84,7 @@ function sidebar(currentPath, extra = '') {
 
 // ---------- Calculator pages ----------
 for (const c of CALCULATORS) {
-  const body = `<span class="stamp">Güncellendi: ${trDate(P.updated)}</span>
+  const body = `<span class="stamp">Güncellendi: ${trDate(c.updated || P.updated)}</span>
 <h1>${c.h1}</h1><p class="lead">${c.lead}</p>
 <div class="grid"><div>
 <div class="card">${c.form}<div class="result" aria-live="polite"></div></div>

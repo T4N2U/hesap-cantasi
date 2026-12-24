@@ -169,7 +169,7 @@ ${go}</form>`,
     ],
   },
   {
-    path: '/emekli-memur-zammi-hesaplama/', short: 'Emekli ve memur zammı', tile: `${P.memurEmekli.donem} zam oranı ve yeni maaş`,
+    path: '/emekli-memur-zammi-hesaplama/', updated: '2026-12-24', short: 'Emekli ve memur zammı', tile: `${P.memurEmekli.donem} zam oranı ve yeni maaş`,
     h1: `Emekli ve memur zammı hesaplama (${P.memurEmekli.donem})`,
     title: `Emekli ve Memur Zammı ${P.memurEmekli.donem}: Zamlı Maaş Hesaplama`,
     // Running totals come only from PARAMS.memurEmekli (TÜİK monthly TÜFE, each sourced in engine.js); nothing is projected.
