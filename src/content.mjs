@@ -11,6 +11,39 @@ const money = (name, label, value, extra = '') => `<label>${label}<input name="$
 const date = (name, label, value = '', today = false) => `<label>${label}<input type="date" name="${name}" value="${value}"${today ? ' data-today' : ''}></label>`;
 const go = '<button class="go" type="submit">Hesapla</button>';
 
+// Refah payı (extra pension raise): status text only, no rate until it is official. Checked 24 Ara 2026.
+// - Işıkhan, 20-21 Ara 2026 ("en kısa sürede ... Meclisimize sunacağız"; not waiting for January): Sabah, memurlar.net, İlke TV.
+// - Şimşek, 22 Ara 2026 (age and premium days will be considered): Sözcü, İstanbul Ticaret Gazetesi.
+// - Bill opened for MPs' signatures on 23 Ara 2026, not yet submitted: Haberler.com, Artı Gerçek; A Haber 24 Ara 2026.
+// - En düşük aylık 23.552 TL: 7590 s. Kanun md. 16 (5510 ek md. 19), RG 31.07.2026/33326; A Haber, elci.av.tr.
+// - December scenario: TCMB Piyasa Katılımcıları Anketi, Aralık 2026, monthly TÜFE %0,79: Sabah, CNBC-e (11 Ara 2026).
+// - TÜFE release on 4 Ocak 2027 is expected (3 Ocak is a Sunday): gzt.com, Milli Gazete. Not confirmed on TÜİK's own calendar.
+// Update the same day when the bill text, the rate or the December TÜFE is out.
+const REFAH = { kontrol: '24 Aralık 2026', anketAralik: 0.79 };
+function refahPayi(M) {
+  const son5 = E.kumulatifTufe(M.aylar) * 100;
+  const senaryo = E.kumulatifTufe([...M.aylar, ['Aralık 2026', REFAH.anketAralik]]) * 100;
+  return `<h2 id="refah-payi">Emekliye refah payı verilecek mi?</h2>
+<p>Hazırlık var, ancak kanunlaşmış bir artış ve açıklanmış bir oran yok. Refah payı, emeklinin enflasyona göre aldığı olağan zamma ek olarak yapılması planlanan artıştır ve kanun çıkmasını gerektirir. Aşağıdaki bilgiler ${REFAH.kontrol} tarihlidir.</p>
+<h3>Bilinenler</h3>
+<ul>
+<li>Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, teklifin ocak ayı beklenmeden, “en kısa sürede” Meclis’e sunulacağını söyledi.</li>
+<li>Basına yansıyan bilgiye göre teklif 23 Aralık’ta milletvekillerinin imzasına açıldı. Meclis Başkanlığına sunulduğuna dair bir haber henüz yok.</li>
+<li>Hazine ve Maliye Bakanı Mehmet Şimşek, yaşın ve prim ödeme gün sayısının gözetileceğini açıkladı.</li>
+</ul>
+<h3>Henüz belli olmayanlar</h3>
+<ul>
+<li>Refah payının oranı veya tutarı</li>
+<li>Hangi emeklilerin ne kadar alacağı</li>
+<li>Artışın maaşlara ne zaman yansıyacağı</li>
+<li>Yeni en düşük emekli aylığı. Bugünkü tutar 23.552 TL’dir ve ancak kanunla değişir.</li>
+</ul>
+<p>Haberlerde geçen oranlar ve tutarlar resmî değildir; bu yüzden burada yer vermiyoruz.</p>
+${M.kesin ? '' : `<h3>Olağan zam ocak başında netleşecek</h3>
+<p>SSK ve Bağ-Kur emeklisi için beş aylık enflasyon %${fmt(son5)} oldu. Altıncı ay olan Aralık verisini TÜİK’in 4 Ocak 2027 Pazartesi günü açıklaması bekleniyor. <b>Senaryo:</b> Aralık enflasyonu, Merkez Bankası anketindeki beklenti gibi %${fmt(REFAH.anketAralik)} çıkarsa olağan zam %${fmt(senaryo)} olur. Refah payı bu orana dahil değildir.</p>
+`}`;
+}
+
 export const CALCULATORS = [
   {
     path: '/maas-hesaplama/', short: 'Maaş hesaplama', tile: 'Brütten nete ve netten brüte, 12 aylık bordro',
@@ -155,7 +188,7 @@ ${go}</form>`,
       const rows = M.aylar.map(([ay, o]) => { cum *= 1 + o / 100; return `<tr><td>${ay}</td><td>%${fmt(o)}</td><td>%${fmt((cum - 1) * 100)}</td></tr>`; }).join('') + M.kalan.map((a) => `<tr><td>${a}</td><td colspan="2">Henüz açıklanmadı</td></tr>`).join('');
       const ex = [15000, 20000, 25000, 30000].map((v) => `<tr><td>${tl(v)}</td><td>${tl(v * (1 + k))}</td></tr>`).join('');
       const exm = [50000, 60000, 75000, 90000].map((v) => `<tr><td>${tl(v)}</td><td>${tl(v * (1 + memur.oran))}</td></tr>`).join('');
-      return `<h2>${M.donem} zammı nasıl hesaplanır?</h2>
+      return `${refahPayi(M)}<h2>${M.donem} zammı nasıl hesaplanır?</h2>
 <p><b>SSK ve Bağ-Kur emeklileri</b>, önceki 6 ayın (Temmuz–Aralık veya Ocak–Haziran) TÜFE artışı kadar zam alır. <b>Memurlar ve memur emeklileri</b> ise toplu sözleşmeyle belirlenen zammı alır; önceki 6 aydaki enflasyon, o dönemin toplu sözleşme zammını aşarsa aradaki fark (enflasyon farkı) da eklenir.</p>
 <h3>Şu ana kadar açıklanan aylık enflasyon</h3><div class="tablewrap"><table><thead><tr><th>Ay</th><th>Aylık TÜFE</th><th>Kümülatif</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p>${M.kesin ? 'Oranlar kesinleşmiştir.' : `<b>Rakamlar henüz kesinleşmedi.</b> ${M.kalan.length} aylık veri daha açıklanınca bu sayfa aynı gün güncellenir. Şimdiye kadarki ${M.aylar.length} aylık enflasyon %${fmt(k * 100)}.`}</p>
@@ -165,7 +198,9 @@ ${go}</form>`,
     },
     faq: [
       ['Şu ana kadar emekli zammı ne kadar?', 'Bu sayfanın en üstündeki kutu, TÜİK’in o güne kadar açıkladığı aylık enflasyonla hesaplanan güncel toplamı gösterir. Son ay açıklanmadan oran kesinleşmez.'],
-      ['Emekli zammı ne zaman belli olur?', 'Ocak zammı, TÜİK’in Aralık enflasyonunu açıkladığı 3 Ocak civarında; Temmuz zammı ise Haziran enflasyonunun açıklandığı 3 Temmuz civarında kesinleşir.'],
+      ['Emekli zammı ne zaman belli olur?', 'Ocak zammı, TÜİK’in Aralık enflasyonunu açıkladığı gün kesinleşir; Ocak 2027 için beklenen tarih 4 Ocak Pazartesi. Temmuz zammı ise Haziran enflasyonunun açıklandığı 3 Temmuz civarında kesinleşir.'],
+      ['Emekliye refah payı ne kadar olacak?', 'Henüz belli değil. 24 Aralık 2026 itibarıyla açıklanmış resmî bir oran veya tutar yok. Kimlerin ne kadar alacağı, kanun teklifinin metni yayımlandığında görülecek.'],
+      ['Hesaplanan zamlı maaşa refah payı dahil mi?', 'Hayır. Bu sayfadaki hesap yalnızca altı aylık enflasyona (memurlarda ayrıca toplu sözleşmeye) göre yapılan olağan zammı gösterir.'],
       ['SSK ve Bağ-Kur emeklisi aynı zammı mı alır?', 'Evet. İkisi de önceki 6 ayın TÜFE artışı kadar zam alır.'],
       ['Memur enflasyon farkı nasıl hesaplanır?', '(1 + 6 aylık enflasyon) ÷ (1 + o dönemin toplu sözleşme zammı) − 1. Sonuç sıfırdan büyükse yeni dönem toplu sözleşme zammıyla çarpılarak eklenir.'],
     ],

@@ -42,8 +42,8 @@ export const PARAMS = {
   memurEmekli: {
     donem: 'Ocak 2027', kesin: false,
     aylar: [['Temmuz 2026', 1.78], ['Ağustos 2026', 1.84], ['Eylül 2026', 1.84], ['Ekim 2026', 2.58], ['Kasım 2026', 1.11]], // Kasım: TÜİK 3 Ara 2026; ANKA + Yeni Şafak teyit,
-    // Release dates: TÜİK 2026 veri yayın takvimi (Kasım TÜFE → 3 Aralık 2026). The 2027 calendar isn't out yet, so no exact January date.
-    kalan: ['Aralık 2026 (Ocak başı)'],
+    // Release dates: TÜİK 2026 veri yayın takvimi (Kasım TÜFE → 3 Aralık 2026). 3 Ocak 2027 is a Sunday; 4 Ocak is expected (gzt.com, Milli Gazete; checked 24 Ara 2026), not yet confirmed on TÜİK's own calendar.
+    kalan: ['Aralık 2026'],
     tsOnceki: 7, tsYeni: 5, // memur toplu sözleşme zammı: 2026 2. yarı ve 2027 1. yarı (%)
   },
   // Yeniden değerleme oranı (VUK mükerrer 298): bir sonraki yılın vergi, harç ve ceza tutarlarına uygulanır.
