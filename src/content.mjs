@@ -15,6 +15,7 @@ const go = '<button class="go" type="submit">Hesapla</button>';
 // - Işıkhan, 20-21 Ara 2026 ("en kısa sürede ... Meclisimize sunacağız"; not waiting for January): Sabah, memurlar.net, İlke TV.
 // - Şimşek, 22 Ara 2026 (age and premium days will be considered): Sözcü, İstanbul Ticaret Gazetesi.
 // - Şimşek, CNN Türk, 24 Ara 2026 evening (all pensioners; premium days the main criterion; age too; "enflasyonun epey üzerinde"; no figure): AA via sondakika.com, Akşam, Bianet. Checked 25 Ara 2026.
+// - TBMM adjourned 23 Ara 2026 until 5 Ocak 2027 15:00; bill not submitted yet: Cumhuriyet, Şok (25 Ara 2026).
 // - Bill opened for MPs' signatures on 23 Ara 2026, not yet submitted: Haberler.com, Artı Gerçek; A Haber 24 Ara 2026.
 // - En düşük aylık 23.552 TL: 7590 s. Kanun md. 16 (5510 ek md. 19), RG 31.07.2026/33326; A Haber, elci.av.tr.
 // - December scenario: TCMB Piyasa Katılımcıları Anketi, Aralık 2026, monthly TÜFE %0,79: Sabah, CNBC-e (11 Ara 2026).
@@ -28,8 +29,9 @@ function refahPayi(M) {
 <p>Hazırlık var, ancak kanunlaşmış bir artış ve açıklanmış bir oran yok. Refah payı, emeklinin enflasyona göre aldığı olağan zamma ek olarak yapılması planlanan artıştır ve kanun çıkmasını gerektirir. Aşağıdaki bilgiler ${REFAH.kontrol} tarihlidir.</p>
 <h3>Bilinenler</h3>
 <ul>
-<li>Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, teklifin ocak ayı beklenmeden, “en kısa sürede” Meclis’e sunulacağını söyledi.</li>
-<li>Basına yansıyan bilgiye göre teklif 23 Aralık’ta milletvekillerinin imzasına açıldı. Meclis Başkanlığına sunulduğuna dair bir haber henüz yok.</li>
+<li>Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, teklifin “en kısa sürede” Meclis’e sunulacağını söyledi.</li>
+<li>Basına yansıyan bilgiye göre teklif 23 Aralık’ta milletvekillerinin imzasına açıldı. 25 Aralık itibarıyla Meclis Başkanlığına sunulmadı.</li>
+<li>Meclis Genel Kurulu çalışmalarına ara verdi ve 5 Ocak 2027 Salı günü yeniden toplanacak. Düzenleme bu nedenle yeni yıla kaldı.</li>
 <li>Hazine ve Maliye Bakanı Mehmet Şimşek, 24 Aralık akşamı artışın bütün emeklilere yapılacağını söyledi. En önemli ölçüt prim ödeme gün sayısı olacak, yaşa göre de fark gözetilecek. Şimşek bir oran veya tutar vermedi.</li>
 </ul>
 <h3>Henüz belli olmayanlar</h3>
